@@ -10,6 +10,7 @@ use App\Models\ProjectIdea;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class ProjectIdeaController extends Controller
@@ -42,6 +43,11 @@ class ProjectIdeaController extends Controller
     public function store(StoreProjectIdeaRequest $request): JsonResponse
     {
         $idea = $request->user()->projectIdeas()->create($request->validated());
+        Log::info('project_idea.created', [
+            'user_id' => $request->user()->id,
+            'idea_id' => $idea->id,
+            'status' => $idea->status,
+        ]);
 
         return (new ProjectIdeaResource($idea->refresh()))
             ->additional(['message' => 'Ide berhasil disimpan'])
@@ -58,6 +64,11 @@ class ProjectIdeaController extends Controller
     {
         $idea = $this->findOwned($request, $id);
         $idea->update($request->validated());
+        Log::info('project_idea.updated', [
+            'user_id' => $request->user()->id,
+            'idea_id' => $idea->id,
+            'changed' => array_keys($idea->getChanges()), // column names only, not their content
+        ]);
 
         return (new ProjectIdeaResource($idea))->additional(['message' => 'Ide berhasil diperbarui']);
     }
@@ -65,6 +76,7 @@ class ProjectIdeaController extends Controller
     public function destroy(Request $request, int $id): JsonResponse
     {
         $this->findOwned($request, $id)->delete();
+        Log::info('project_idea.deleted', ['user_id' => $request->user()->id, 'idea_id' => $id]);
 
         return response()->json(['message' => 'Ide berhasil dihapus']);
     }
