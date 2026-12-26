@@ -86,7 +86,11 @@
           "fields": "",
           "values": false
         },
-        "orientation": "horizontal"
+        "orientation": "vertical",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 28
+        }
       }
     },
     {
