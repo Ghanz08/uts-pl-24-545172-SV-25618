@@ -23,7 +23,8 @@
     },
     {
       "key": "password",
-      "value": "password123"
+      "value": "",
+      "description": "Isi dengan DEMO_USER_PASSWORD dari .env kamu (jangan di-commit)."
     }
   ],
   "item": [

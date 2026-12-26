@@ -97,6 +97,8 @@ jobs:
             echo "DB_ROOT_PASSWORD=$DB_PASSWORD"
             # Grafana only lives for this job: a throwaway password is enough.
             echo "GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+            # The demo account only lives for this job too; the smoke test reads it back from .env.
+            echo "DEMO_USER_PASSWORD=$(openssl rand -hex 16)"
           } > .env
 
       - name: Build images and start the stack
@@ -104,9 +106,10 @@ jobs:
 
       - name: Smoke test (Vue → Nginx → Laravel/FrankenPHP → MySQL)
         run: |
+          pw=$(grep '^DEMO_USER_PASSWORD=' .env | cut -d= -f2-)
           code=$(curl -s -o /tmp/login.json -w '%{http_code}' -X POST http://localhost:8080/api/login \
             -H 'Content-Type: application/json' \
-            -d '{"email":"demo@ideavault.test","password":"password123"}')
+            -d "{\"email\":\"demo@ideavault.test\",\"password\":\"$pw\"}")
           echo "login -> $code"; test "$code" = 200
           token=$(jq -r .token /tmp/login.json)
           curl -sf http://localhost:8080/api/project-ideas -H "Authorization: Bearer $token" | jq '.data | length'

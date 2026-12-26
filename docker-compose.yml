@@ -58,7 +58,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-ideavault}
       DB_PASSWORD: ${DB_PASSWORD}
       DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo@ideavault.test}
-      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-password123}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?DEMO_USER_PASSWORD wajib diisi di .env}
     depends_on:
       db:
         condition: service_healthy

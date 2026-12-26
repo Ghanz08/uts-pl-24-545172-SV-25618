@@ -15,9 +15,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // No fallback password: a default that is written in the repo is a password everyone knows.
+        $password = env('DEMO_USER_PASSWORD') ?: throw new \RuntimeException('DEMO_USER_PASSWORD belum diisi di .env');
+
         $user = User::firstOrCreate(
             ['email' => env('DEMO_USER_EMAIL', 'demo@ideavault.test')],
-            ['name' => 'Ghani', 'password' => env('DEMO_USER_PASSWORD', 'password123')],
+            ['name' => 'Ghani', 'password' => $password],
         );
 
         if (! $user->wasRecentlyCreated) {

@@ -54,15 +54,15 @@ pas mandi, nongkrong, atau di kelas — supaya waktu ada lomba atau tugas, tingg
 
 ```bash
 cp .env.example .env
-# isi APP_KEY, DB_PASSWORD, DB_ROOT_PASSWORD. APP_KEY bisa dibuat dengan:
+# isi APP_KEY, DB_PASSWORD, DB_ROOT_PASSWORD, DEMO_USER_PASSWORD, GRAFANA_ADMIN_PASSWORD. APP_KEY bisa dibuat dengan:
 echo "base64:$(openssl rand -base64 32)"
 
 docker compose up -d --build
 docker compose ps
 ```
 
-- Aplikasi: <http://localhost:8080> — login dengan akun demo `demo@ideavault.test` / `password123`
-  (dibuat oleh seeder saat pertama kali jalan; bisa diganti lewat `DEMO_USER_EMAIL`/`DEMO_USER_PASSWORD` di `.env`).
+- Aplikasi: <http://localhost:8080> — login dengan akun demo `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` yang kamu isi
+  di `.env` (dibuat oleh seeder saat pertama kali jalan; tidak ada password bawaan).
 - API langsung (untuk Postman): <http://localhost:8000/api>
 
 Data tetap ada setelah `docker compose down` lalu `docker compose up -d` karena MySQL menyimpan datanya di
