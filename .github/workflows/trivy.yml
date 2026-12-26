@@ -1,0 +1,54 @@
+name: Trivy
+
+# Scans on every push, and once a week, because new CVEs are published against images that did not change.
+on:
+  push:
+  schedule:
+    - cron: "0 1 * * 1" # every Monday 01:00 UTC (08:00 WIB)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Scan ${{ matrix.service }} image
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [backend, frontend]
+    steps:
+      # Actions are pinned to a commit SHA: a tag can be moved to other code, a SHA cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build image
+        run: docker build -t ideavault-${{ matrix.service }}:scan ${{ matrix.service }}
+
+      - name: Trivy (CRITICAL/HIGH, fixed only)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: ideavault-${{ matrix.service }}:scan
+          severity: CRITICAL,HIGH
+          # A finding without a patch cannot be fixed today; it would only drown out the ones that can.
+          ignore-unfixed: true
+          format: table
+          exit-code: "1"
+
+  config:
+    name: Scan repo (secrets + misconfig)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Trivy fs (Dockerfile, compose, secrets)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: fs
+          scan-ref: .
+          scanners: secret,misconfig
+          severity: CRITICAL,HIGH
+          format: table
+          exit-code: "1"
