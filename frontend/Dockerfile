@@ -23,7 +23,9 @@ ENV BACKEND_UPSTREAM=backend:8000
 # Run the master process as the image's own `nginx` user (uid 101) instead of root:
 # pid file to /tmp, drop the `user` directive (only meaningful for root), and give nginx the
 # two folders it writes to: its temp/cache dir and conf.d, where the template is rendered at start.
-RUN sed -i -e '/^user /d' -e 's#^pid .*#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf \
+# The digest freezes the base, so Alpine fixes published after it (busybox, ...) are pulled in here.
+RUN apk upgrade --no-cache \
+    && sed -i -e '/^user /d' -e 's#^pid .*#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf \
     && chown -R nginx:nginx /var/cache/nginx /etc/nginx/conf.d
 
 COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
