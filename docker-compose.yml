@@ -3,6 +3,14 @@
 # Credentials come from ./.env (not committed); copy .env.example to start.
 name: ideavault
 
+# Every container logs to Docker's json-file driver, capped at 3 x 10 MB, so a chatty
+# service (or a crash loop) cannot fill the disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: mysql:8.4.13
@@ -12,6 +20,7 @@ services:
       MYSQL_USER: ${DB_USERNAME:-ideavault}
       MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diisi di .env}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD wajib diisi di .env}
+    logging: *default-logging
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -25,6 +34,19 @@ services:
     build: ./backend
     image: ideavault-backend:local
     restart: unless-stopped
+    logging: *default-logging
+    # When the db container is stopped its name stops resolving and musl's resolver would wait
+    # 5 s x 2 attempts per lookup, so /health hit PHP's 30 s limit (500) instead of answering 503.
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    # /health really queries MySQL and the cache; wget exits non-zero on the 503.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 8s # db probe + cache probe (also on MySQL) can each take DB_CONNECT_TIMEOUT=2s when db is down
+      retries: 3
+      start_period: 30s
     environment:
       APP_NAME: IdeaVault
       APP_KEY: ${APP_KEY:?APP_KEY wajib diisi di .env}
@@ -51,6 +73,13 @@ services:
         VITE_API_URL: /api
     image: ideavault-frontend:local
     restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     environment:
       BACKEND_UPSTREAM: backend:8000 # service name on the Compose network
     depends_on:
