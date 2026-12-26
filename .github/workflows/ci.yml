@@ -95,6 +95,8 @@ jobs:
             echo "APP_KEY=$APP_KEY"
             echo "DB_PASSWORD=$DB_PASSWORD"
             echo "DB_ROOT_PASSWORD=$DB_PASSWORD"
+            # Grafana only lives for this job: a throwaway password is enough.
+            echo "GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)"
           } > .env
 
       - name: Build images and start the stack
