@@ -1,0 +1,14 @@
+groups:
+  - name: ideavault
+    rules:
+      - alert: IdeaVaultBackendDown
+        # The API's metrics endpoint stopped answering Prometheus.
+        expr: up{job="ideavault-backend"} == 0
+        # Two missed scrapes in a row (15s interval) before paging: a restart blip is not an outage.
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "API IdeaVault (backend) tidak bisa dihubungi Prometheus"
+          description: "Target {{ $labels.instance }} down lebih dari 30 detik. Semua request /api/* dari frontend akan gagal (502)."
+          action: "Tindakan pertama: jalankan `docker compose ps backend` lalu `docker compose logs --tail=50 backend`. Jika container berhenti, `docker compose up -d backend`; jika running tapi unhealthy, cek GET /health untuk melihat bagian yang gagal (database/cache)."

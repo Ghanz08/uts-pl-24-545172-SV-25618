@@ -2,6 +2,8 @@
 	{$CADDY_GLOBAL_OPTIONS}
 	# Plain HTTP inside the Compose network; the frontend's Nginx sits in front.
 	auto_https off
+	# Prometheus metrics (Tugas 7): request counters/latency histograms + FrankenPHP worker metrics.
+	metrics
 
 	frankenphp {
 		{$FRANKENPHP_CONFIG}
@@ -20,4 +22,10 @@
 	}
 
 	php_server
+}
+
+# Metrics endpoint for Prometheus, on its own port inside the Compose network only
+# (no ports: mapping), so /metrics is never reachable through the public frontend.
+:9180 {
+	metrics
 }
