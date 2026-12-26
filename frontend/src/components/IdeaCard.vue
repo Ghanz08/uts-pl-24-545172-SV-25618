@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { STATUSES, ORIGINS } from '../constants'
+import IdeaSteps from './IdeaSteps.vue'
 
 const props = defineProps({ idea: { type: Object, required: true } })
 defineEmits(['edit', 'delete', 'toggle-pin'])
@@ -56,6 +57,8 @@ const deadlineLabel = computed(() => {
         <dd>{{ origin.emoji }} {{ origin.label }}</dd>
       </div>
     </dl>
+
+    <IdeaSteps :idea="idea" />
 
     <footer class="card-foot">
       <span v-if="idea.target_event" class="event">🏁 {{ idea.target_event }}</span>
