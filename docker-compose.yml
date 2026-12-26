@@ -62,9 +62,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      # Exposed only so Postman can hit the API directly; the browser goes through the frontend.
-      - "${BACKEND_PORT:-8000}:8000"
+    # No ports: the API is only reached through the frontend's Nginx (/api, /health) on the Compose
+    # network. Postman uses http://localhost:8080/api too, so nothing bypasses the security headers.
 
   frontend:
     build:

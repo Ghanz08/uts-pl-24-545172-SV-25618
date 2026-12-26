@@ -63,7 +63,7 @@ docker compose ps
 
 - Aplikasi: <http://localhost:8080> — login dengan akun demo `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` yang kamu isi
   di `.env` (dibuat oleh seeder saat pertama kali jalan; tidak ada password bawaan).
-- API langsung (untuk Postman): <http://localhost:8000/api>
+- API (juga untuk Postman): <http://localhost:8080/api> — lewat Nginx frontend; backend sengaja tidak punya port di host.
 
 Data tetap ada setelah `docker compose down` lalu `docker compose up -d` karena MySQL menyimpan datanya di
 named volume `db_data`. Hanya `docker compose down -v` yang menghapusnya.
@@ -139,7 +139,8 @@ npm run dev                  # http://localhost:5173, /api diproksikan ke DEV_BA
   memuat patch CVE-2026-109618/109619). `composer.json` + `composer.lock` disalin dan di-install **sebelum**
   kode aplikasi, supaya layer dependency ter-cache. Berjalan sebagai user non-root, punya `HEALTHCHECK` ke `/up`.
 - **`frontend/Dockerfile`** — multi-stage: `node:24.22.1-alpine` untuk `npm ci && npm run build`, lalu hanya
-  folder `dist/` yang disalin ke `nginx:1.30.6-alpine`. Image akhir tidak berisi `node_modules` maupun Node.js.
+  folder `dist/` yang disalin ke `nginx:1.30.9-alpine` (berjalan sebagai user `nginx`, port 8080). Image akhir tidak
+  berisi `node_modules` maupun Node.js. Semua base image dikunci dengan tag **dan** digest.
 - Tidak ada nilai rahasia di Dockerfile. `APP_KEY` dan kredensial DB masuk lewat environment saat runtime
   (dari `.env` di lokal, dari GitHub Secrets di CI).
 
@@ -147,7 +148,7 @@ npm run dev                  # http://localhost:5173, /api diproksikan ke DEV_BA
 
 ```bash
 docker compose logs backend | grep http.log.access   # access log Caddy/FrankenPHP per request API
-curl -sI http://localhost:8000/up | grep -i server   # Server: Caddy
+docker compose exec backend wget -qSO /dev/null http://127.0.0.1:8000/up 2>&1 | grep -i server   # Server: Caddy
 docker compose exec backend frankenphp version
 ```
 
