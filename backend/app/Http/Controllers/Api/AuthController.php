@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -21,10 +22,17 @@ class AuthController extends Controller
         $user = User::where('email', $data['email'])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
+            // No email or password in the log: a typo'd password often contains the real one.
+            Log::warning('auth.login_failed', [
+                'user_id' => $user?->id,
+                'reason' => $user ? 'wrong_password' : 'unknown_email',
+            ]);
             throw ValidationException::withMessages([
                 'email' => ['Email atau password salah.'],
             ]);
         }
+
+        Log::info('auth.login_succeeded', ['user_id' => $user->id]);
 
         return response()->json([
             'message' => 'Login berhasil',
