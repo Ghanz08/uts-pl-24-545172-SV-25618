@@ -6,12 +6,18 @@ import { milestonesApi } from '../api/ideas'
 const props = defineProps({ idea: { type: Object, required: true } })
 
 const open = ref(false)
+const loaded = ref(false)
 const steps = ref([])
 const newTitle = ref('')
 const error = ref('')
 const busy = ref(false)
 
-const doneCount = computed(() => steps.value.filter((s) => s.is_done).length)
+// Before the panel is opened the counters come from the idea list (milestones_total/open);
+// once loaded, the live list is the source so ticks show up immediately.
+const total = computed(() => (loaded.value ? steps.value.length : props.idea.milestones_total ?? 0))
+const doneCount = computed(() =>
+  loaded.value ? steps.value.filter((s) => s.is_done).length : total.value - (props.idea.milestones_open ?? 0),
+)
 const closed = computed(() => ['shipped', 'shelved'].includes(props.idea.status))
 
 // Show the API's own 422 message (limit of 5, duplicate title, closed idea) next to the input.
@@ -22,7 +28,10 @@ function messageOf(err) {
 
 async function toggle() {
   open.value = !open.value
-  if (open.value) steps.value = await milestonesApi.list(props.idea.id)
+  if (open.value) {
+    steps.value = await milestonesApi.list(props.idea.id)
+    loaded.value = true
+  }
 }
 
 async function add() {
@@ -54,7 +63,7 @@ async function setDone(step, isDone) {
 <template>
   <section class="steps">
     <button class="steps-toggle" :aria-expanded="open" @click="toggle">
-      👣 Langkah <span v-if="open && steps.length">· {{ doneCount }}/{{ steps.length }} selesai</span>
+      👣 Langkah <span v-if="total">· {{ doneCount }}/{{ total }} selesai</span>
       <span aria-hidden="true">{{ open ? '▴' : '▾' }}</span>
     </button>
 

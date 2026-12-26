@@ -32,6 +32,8 @@ class ProjectIdeaController extends Controller
                     ->orWhere('tagline', 'like', "%{$term}%")
                     ->orWhere('description', 'like', "%{$term}%"));
             })
+            // Step counters for the cards, in the same query (no extra request per card).
+            ->withCount(['milestones', 'milestones as milestones_open_count' => fn ($q) => $q->whereNull('done_at')])
             ->orderByDesc('is_pinned')
             ->latest()
             ->latest('id')
