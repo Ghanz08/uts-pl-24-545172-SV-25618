@@ -32,6 +32,8 @@ class ProjectIdeaResource extends JsonResource
             'deadline' => $this->deadline?->toDateString(),
             'repo_url' => $this->repo_url,
             'is_pinned' => $this->is_pinned,
+            'milestones_total' => $this->whenCounted('milestones'),
+            'milestones_open' => $this->whenCounted('milestones_open'),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

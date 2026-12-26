@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: IdeaVault — Langkah Kecil per Ide
+  version: 1.0.0
+  description: >
+    Endpoint fitur "langkah kecil" (milestone) pada sebuah ide. Semua endpoint butuh token
+    Sanctum. Ide milik pengguna lain dijawab 404, seolah tidak ada.
+servers:
+  - url: /api
+    description: Relatif terhadap alamat frontend (Nginx meneruskan /api ke backend)
+security:
+  - bearerAuth: []
+
+paths:
+  /project-ideas/{id}/milestones:
+    parameters:
+      - $ref: '#/components/parameters/IdeaId'
+    get:
+      summary: Daftar langkah sebuah ide (urut sesuai waktu dibuat)
+      operationId: listMilestones
+      responses:
+        '200':
+          description: Daftar langkah
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Milestone' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Tambah langkah baru (maks 5 langkah terbuka per ide)
+      operationId: createMilestone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, minLength: 1, maxLength: 120, example: Bikin repo GitHub }
+      responses:
+        '201':
+          description: Langkah dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, message]
+                properties:
+                  data: { $ref: '#/components/schemas/Milestone' }
+                  message: { type: string, example: Langkah ditambahkan }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: >
+            Judul kosong/terlalu panjang, judul sudah ada di ide ini, ide sudah punya 5 langkah
+            terbuka, atau ide berstatus shipped/shelved. Semua dilaporkan di field `title`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+              example:
+                message: Selesaikan dulu salah satu langkah; maksimal 5 langkah yang belum selesai.
+                errors:
+                  title: [Selesaikan dulu salah satu langkah; maksimal 5 langkah yang belum selesai.]
+
+  /project-ideas/{id}/milestones/{milestoneId}:
+    parameters:
+      - $ref: '#/components/parameters/IdeaId'
+      - name: milestoneId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    patch:
+      summary: Centang atau buka lagi sebuah langkah
+      operationId: updateMilestone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [is_done]
+              properties:
+                is_done: { type: boolean }
+      responses:
+        '200':
+          description: Langkah diperbarui
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, message]
+                properties:
+                  data: { $ref: '#/components/schemas/Milestone' }
+                  message: { type: string, example: Langkah diperbarui }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: >
+            `is_done` tidak ada/bukan boolean, atau membuka lagi langkah padahal ide sudah punya
+            5 langkah terbuka (dilaporkan di field `is_done`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token dari POST /api/login
+  parameters:
+    IdeaId:
+      name: id
+      in: path
+      required: true
+      description: ID ide milik pengguna yang login
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    Milestone:
+      type: object
+      required: [id, title, is_done, done_at, created_at]
+      properties:
+        id: { type: integer, example: 7 }
+        title: { type: string, example: Bikin repo GitHub }
+        is_done: { type: boolean, example: false }
+        done_at: { type: [string, 'null'], format: date-time, example: null }
+        created_at: { type: string, format: date-time }
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+    Message:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+  responses:
+    Unauthenticated:
+      description: Token tidak ada atau tidak valid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Message' }
+          example: { message: Unauthenticated. }
+    NotFound:
+      description: Ide atau langkah tidak ada, atau milik pengguna lain
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Message' }

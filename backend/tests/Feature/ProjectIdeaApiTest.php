@@ -34,6 +34,19 @@ class ProjectIdeaApiTest extends TestCase
             ->assertJsonPath('data.0.title', 'Favorit');
     }
 
+    public function test_list_includes_step_counters(): void
+    {
+        $idea = ProjectIdea::factory()->for($this->user)->create();
+        $idea->milestones()->create(['title' => 'Bikin repo', 'done_at' => now()]);
+        $idea->milestones()->create(['title' => 'Desain tabel']);
+        $idea->milestones()->create(['title' => 'Tulis tes']);
+
+        $this->getJson('/api/project-ideas')
+            ->assertOk()
+            ->assertJsonPath('data.0.milestones_total', 3)
+            ->assertJsonPath('data.0.milestones_open', 2);
+    }
+
     public function test_can_create_idea_returns_201(): void
     {
         $payload = [

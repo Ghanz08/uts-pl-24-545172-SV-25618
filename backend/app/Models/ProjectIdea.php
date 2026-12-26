@@ -6,6 +6,7 @@ use Database\Factories\ProjectIdeaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProjectIdea extends Model
 {
@@ -61,6 +62,11 @@ class ProjectIdea extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(IdeaMilestone::class)->orderBy('id');
     }
 
     public function isCompleted(): bool
