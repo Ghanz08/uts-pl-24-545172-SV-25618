@@ -10,3 +10,9 @@ Dockerfile
 .DS_Store
 .vscode
 .idea
+# Tests and CI never belong in the image
+tests
+**/*.spec.*
+**/*.test.*
+coverage
+.github

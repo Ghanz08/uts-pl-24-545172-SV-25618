@@ -7,7 +7,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:8000/api"
+      "value": "http://localhost:8080/api"
     },
     {
       "key": "token",
@@ -23,7 +23,8 @@
     },
     {
       "key": "password",
-      "value": "password123"
+      "value": "",
+      "description": "Isi dengan DEMO_USER_PASSWORD dari .env kamu (jangan di-commit)."
     }
   ],
   "item": [
