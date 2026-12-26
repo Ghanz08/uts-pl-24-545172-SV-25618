@@ -94,6 +94,19 @@ return [
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
+        // Container logging (Tugas 6): one JSON object per line on stdout, collected by
+        // `docker compose logs` instead of a file that disappears with the container.
+        'stdout' => [
+            'driver' => 'monolog',
+            'level' => env('LOG_LEVEL', 'info'),
+            'handler' => StreamHandler::class,
+            'handler_with' => [
+                'stream' => 'php://stdout',
+            ],
+            'formatter' => Monolog\Formatter\JsonFormatter::class,
+            'processors' => [PsrLogMessageProcessor::class],
+        ],
+
         'stderr' => [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),

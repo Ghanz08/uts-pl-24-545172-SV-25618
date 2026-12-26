@@ -30,7 +30,8 @@ USER app
 ENV SERVER_NAME=:8000 \
     APP_ENV=production \
     APP_DEBUG=false \
-    LOG_CHANNEL=stderr
+    LOG_CHANNEL=stdout \
+    LOG_LEVEL=info
 
 EXPOSE 8000
 
