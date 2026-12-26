@@ -124,6 +124,7 @@ collection bisa dijalankan sekaligus lewat *Run collection*.
 ```bash
 # backend
 cd backend && composer install && cp .env.example .env && php artisan key:generate
+# isi DEMO_USER_PASSWORD di backend/.env (seeder menolak jalan tanpa password)
 touch database/database.sqlite && php artisan migrate --seed
 php artisan serve            # http://localhost:8000
 php artisan test             # feature test
